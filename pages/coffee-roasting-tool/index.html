@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>咖啡烘焙记录</title>
+  <style>
+    :root {
+      --text: #1a1a1a;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background: #fff;
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      padding: max(1rem, env(safe-area-inset-top)) 1rem calc(1.5rem + var(--safe-bottom));
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.25rem, 4vw, 1.5rem);
+      font-weight: 600;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      margin-top: 0.25rem;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .timer-block {
+      text-align: center;
+      padding: 0.25rem 0 1rem;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.75rem, 14vw, 4rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .timer-display.running {
+      font-weight: 500;
+    }
+
+    .timer-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s, opacity 0.15s;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      padding: 0.7rem 1.4rem;
+      min-width: 5rem;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      border-color: #000;
+    }
+
+    .btn-end {
+      padding: 0.7rem 1.2rem;
+    }
+
+    .btn-end:hover:not(:disabled) {
+      border-color: #9ca3af;
+    }
+
+    .btn-danger {
+      color: var(--text-muted);
+      padding: 0.7rem 1rem;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      color: var(--text);
+      border-color: #9ca3af;
+    }
+
+    .section-title {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .marks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 400px) {
+      .marks-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .btn-mark {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .btn-mark.marked {
+      border-color: var(--text);
+    }
+
+    .btn-mark .mark-time {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .btn-mark.marked .mark-time {
+      color: var(--text);
+    }
+
+    .timeline {
+      list-style: none;
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.65rem;
+    }
+
+    .timeline li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      padding: 0.3rem 0;
+    }
+
+    .timeline li span:first-child {
+      color: var(--text-muted);
+    }
+
+    .timeline li span:last-child {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline li.empty-hint {
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]:focus {
+      outline: 1px solid var(--text);
+      outline-offset: 0;
+      border-color: var(--text);
+    }
+
+    input[type="number"]::placeholder {
+      color: #9ca3af;
+    }
+
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .result-box .big {
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .result-box .hint {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .result-box .level {
+      margin-top: 0.4rem;
+      font-size: 0.875rem;
+    }
+
+    .result-box .meta {
+      margin-top: 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dev-times {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .dev-chip {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .dev-chip strong {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    footer.note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      line-height: 1.55;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      font-size: 0.875rem;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      background: #fff;
+    }
+
+    .nav-tab:hover:not(:disabled) {
+      border-color: #9ca3af;
+    }
+
+    .nav-tab.muted {
+      color: var(--text-muted);
+    }
+
+    .view[hidden] {
+      display: none !important;
+    }
+
+    .empty-history {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .record-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .record {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .record-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .record-head time {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .record-main {
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.25rem;
+    }
+
+    .record-main .degree {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .record-main .level {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-left: 0.35rem;
+    }
+
+    .record-row {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-marks {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .btn-delete {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      padding: 0.35rem 0.55rem;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-nav" aria-label="页面导航">
+      <button type="button" class="nav-tab" id="navBack" hidden>返回记录</button>
+      <div class="nav-right">
+        <button type="button" class="nav-tab muted" id="btnClearAll" hidden>清空全部</button>
+        <button type="button" class="nav-tab" id="navHistory">历史记录</button>
+      </div>
+    </nav>
+
+    <div id="viewRecord" class="view">
+    <header>
+      <h1>咖啡烘焙记录</h1>
+      <p>计时 · 阶段标记 · 烘焙度</p>
+    </header>
+
+    <section class="card" aria-label="烘焙计时">
+      <div class="timer-block">
+        <div class="timer-label">总烘焙时间</div>
+        <div id="timerDisplay" class="timer-display" role="timer" aria-live="polite">00:00</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btnStart" class="btn-primary">开始</button>
+        <button type="button" id="btnEnd" class="btn-end" disabled>结束</button>
+        <button type="button" id="btnReset" class="btn-danger">重置</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="烘焙阶段">
+      <div class="section-title">阶段标记</div>
+      <div class="marks-grid">
+        <button type="button" class="btn-mark yellow" id="markYellow" disabled>
+          转黄
+          <span class="mark-time" id="timeYellow">—</span>
+        </button>
+        <button type="button" class="btn-mark first" id="markFirst" disabled>
+          一爆
+          <span class="mark-time" id="timeFirst">—</span>
+        </button>
+        <button type="button" class="btn-mark second" id="markSecond" disabled>
+          二爆
+          <span class="mark-time" id="timeSecond">—</span>
+        </button>
+      </div>
+      <ul class="timeline" id="timeline">
+        <li class="empty-hint" id="timelineHint">开始烘焙后可标记转黄、一爆、二爆</li>
+      </ul>
+      <div class="dev-times" id="devTimes" hidden></div>
+    </section>
+
+    <section class="card" aria-label="重量与烘焙度">
+      <div class="section-title">重量与烘焙度</div>
+      <div class="form-grid">
+        <div>
+          <label for="greenWeight">生豆重量 (g)</label>
+          <input type="number" id="greenWeight" min="0" step="0.1" placeholder="例: 100" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="roastedWeight">烘焙后重量 (g)</label>
+          <input type="number" id="roastedWeight" min="0" step="0.1" placeholder="例: 85" inputmode="decimal" />
+        </div>
+        <div class="full">
+          <label for="moisture">生豆含水率 (%)</label>
+          <input type="number" id="moisture" min="0" max="99.9" step="0.1" placeholder="例: 11" inputmode="decimal" />
+          <p class="field-hint">生豆水分占生豆质量的百分比</p>
+        </div>
+        <div class="full">
+          <div class="result-box" id="roastResult">
+            <div class="timer-label">烘焙度指数</div>
+            <div class="big" id="roastR">—</div>
+            <div class="hint">干物质损失率×10 ＋ 一爆用时(分)×0.15</div>
+            <div class="level" id="roastLevel">填写重量与含水率，并标记一爆</div>
+            <div class="meta" id="roastMeta"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="note">
+      总失重率＝(生豆−熟豆)÷生豆；干物质损失率＝(总失重率−含水率)÷(1−含水率)。<br />
+      烘焙度＜1.3 浅烘，1.3–1.6 中烘，＞1.6 深烘。
+    </footer>
+    </div>
+
+    <div id="viewHistory" class="view" hidden>
+      <header>
+        <h1>历史记录</h1>
+        <p>数据保存在本机浏览器，不会上传</p>
+      </header>
+      <div id="historyMount"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "coffee-roast-session-v1";
+      const HISTORY_KEY = "coffee-roast-history-v1";
+      const MAX_HISTORY = 100;
+
+      function formatTime(ms) {
+        if (ms == null || !Number.isFinite(ms)) return "—";
+        const totalSec = Math.floor(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) {
+          return (
+            String(h) +
+            ":" +
+            String(m).padStart(2, "0") +
+            ":" +
+            String(s).padStart(2, "0")
+          );
+        }
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function formatDateTime(ts) {
+        try {
+          return new Date(ts).toLocaleString("zh-CN", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function roastLevelFromR(R) {
+        if (!Number.isFinite(R)) return null;
+        if (R < 1.3) return "浅烘";
+        if (R > 1.6) return "深烘";
+        return "中烘";
+      }
+
+      function computeRoastMetrics(green, roasted, moisturePct, firstCrackMs) {
+        const g = parseFloat(green);
+        const r = parseFloat(roasted);
+        const mPct = parseFloat(moisturePct);
+        if (!Number.isFinite(g) || g <= 0 || !Number.isFinite(r)) {
+          return null;
+        }
+        if (!Number.isFinite(mPct) || mPct < 0 || mPct >= 100) {
+          return null;
+        }
+        const WL = (g - r) / g;
+        if (WL < 0) return null;
+        const mc = mPct / 100;
+        const denom = 1 - mc;
+        if (denom <= 0) return null;
+        const DML = (WL - mc) / denom;
+        const base = {
+          wlPct: (WL * 100).toFixed(2),
+          dmlPct: (DML * 100).toFixed(2),
+          roastR: null,
+          roastLevel: null,
+        };
+        if (firstCrackMs == null || !Number.isFinite(firstCrackMs)) {
+          return base;
+        }
+        const FT = firstCrackMs / 60000;
+        const R = DML * 10 + FT * 0.15;
+        base.roastR = R.toFixed(2);
+        base.roastLevel = roastLevelFromR(R);
+        return base;
+      }
+
+      function buildHistoryEntry(opts) {
+        if (!opts || !opts.id) return null;
+        const marks = opts.marks || {};
+        const metrics = computeRoastMetrics(
+          opts.green,
+          opts.roasted,
+          opts.moisture,
+          marks.first
+        );
+        const m = metrics || {};
+        return {
+          id: opts.id,
+          endedAt: opts.endedAt || Date.now(),
+          elapsedMs: opts.elapsedMs || 0,
+          marks: {
+            yellow: marks.yellow,
+            first: marks.first,
+            second: marks.second,
+          },
+          green: opts.green || "",
+          roasted: opts.roasted || "",
+          moisture: opts.moisture || "",
+          wlPct: m.wlPct != null ? m.wlPct : null,
+          dmlPct: m.dmlPct != null ? m.dmlPct : null,
+          roastR: m.roastR != null ? m.roastR : null,
+          roastLevel: m.roastLevel != null ? m.roastLevel : null,
+        };
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (!raw) return [];
+          const list = JSON.parse(raw);
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistoryList(list) {
+        try {
+          localStorage.setItem(
+            HISTORY_KEY,
+            JSON.stringify(list.slice(0, MAX_HISTORY))
+          );
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      function upsertHistoryEntry(entry) {
+        if (!entry || !entry.id) return;
+        const list = loadHistory();
+        const i = list.findIndex(function (e) {
+          return e.id === entry.id;
+        });
+        if (i >= 0) {
+          list[i] = entry;
+        } else {
+          list.unshift(entry);
+        }
+        saveHistoryList(list);
+      }
+
+      function deleteHistoryEntry(id) {
+        saveHistoryList(
+          loadHistory().filter(function (e) {
+            return e.id !== id;
+          })
+        );
+      }
+
+      function clearHistory() {
+        try {
+          localStorage.removeItem(HISTORY_KEY);
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      const viewRecord = document.getElementById("viewRecord");
+      const viewHistory = document.getElementById("viewHistory");
+      const navBack = document.getElementById("navBack");
+      const navHistory = document.getElementById("navHistory");
+      const btnClearAll = document.getElementById("btnClearAll");
+      const historyMount = document.getElementById("historyMount");
+
+      function showRecordView() {
+        viewRecord.hidden = false;
+        viewHistory.hidden = true;
+        navBack.hidden = true;
+        navHistory.hidden = false;
+        btnClearAll.hidden = true;
+        document.title = "咖啡烘焙记录";
+      }
+
+      function showHistoryView() {
+        viewRecord.hidden = true;
+        viewHistory.hidden = false;
+        navBack.hidden = false;
+        navHistory.hidden = true;
+        renderHistory();
+        document.title = "烘焙历史记录";
+      }
+
+      function markLine(label, ms) {
+        if (ms == null) return label + " —";
+        return label + " " + formatTime(ms);
+      }
+
+      function renderHistoryRecord(entry) {
+        const degree = entry.roastR != null ? entry.roastR : "—";
+        const level =
+          entry.roastLevel != null
+            ? '<span class="level">' + entry.roastLevel + "</span>"
+            : '<span class="level">未算出烘焙度</span>';
+        const m = entry.marks || {};
+        return (
+          '<li class="record" data-id="' +
+          entry.id +
+          '">' +
+          '<div class="record-head">' +
+          "<div>" +
+          '<time datetime="' +
+          new Date(entry.endedAt).toISOString() +
+          '">' +
+          formatDateTime(entry.endedAt) +
+          "</time>" +
+          '<div class="record-main"><span class="degree">' +
+          degree +
+          "</span>" +
+          level +
+          "</div>" +
+          '<div class="record-row">总时长 ' +
+          formatTime(entry.elapsedMs) +
+          " · 生豆 " +
+          (entry.green || "—") +
+          "g → 熟豆 " +
+          (entry.roasted || "—") +
+          "g · 含水率 " +
+          (entry.moisture || "—") +
+          "%</div>" +
+          '<div class="record-row">总失重 ' +
+          (entry.wlPct || "—") +
+          "% · 干物质损失 " +
+          (entry.dmlPct || "—") +
+          "%</div>" +
+          "</div>" +
+          '<button type="button" class="btn-delete" data-delete="' +
+          entry.id +
+          '">删除</button>' +
+          "</div>" +
+          '<div class="record-marks">' +
+          markLine("转黄", m.yellow) +
+          " · " +
+          markLine("一爆", m.first) +
+          " · " +
+          markLine("二爆", m.second) +
+          "</div>" +
+          "</li>"
+        );
+      }
+
+      function renderHistory() {
+        const list = loadHistory();
+        btnClearAll.hidden = list.length === 0;
+        if (list.length === 0) {
+          historyMount.innerHTML =
+            '<div class="empty-history">暂无记录。<button type="button" class="nav-tab" data-goto-record>去记录一锅烘焙</button></div>';
+          return;
+        }
+        historyMount.innerHTML =
+          '<ul class="record-list">' +
+          list.map(renderHistoryRecord).join("") +
+          "</ul>";
+      }
+
+      function goRecord() {
+        if (location.hash) {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+        showRecordView();
+      }
+
+      navHistory.addEventListener("click", function () {
+        location.hash = "#history";
+      });
+      navBack.addEventListener("click", goRecord);
+      btnClearAll.addEventListener("click", function () {
+        if (!confirm("确定清空全部历史记录？")) return;
+        clearHistory();
+        renderHistory();
+      });
+
+      viewHistory.addEventListener("click", function (e) {
+        if (e.target.closest("[data-goto-record]")) {
+          goRecord();
+          return;
+        }
+        const del = e.target.closest("[data-delete]");
+        if (!del) return;
+        const id = del.getAttribute("data-delete");
+        if (!confirm("删除这条历史记录？")) return;
+        deleteHistoryEntry(id);
+        renderHistory();
+      });
+
+      if (location.hash === "#history") {
+        showHistoryView();
+      } else {
+        showRecordView();
+      }
+
+      window.addEventListener("hashchange", function () {
+        if (location.hash === "#history") {
+          showHistoryView();
+        } else {
+          showRecordView();
+        }
+      });
+
+      const timerDisplay = document.getElementById("timerDisplay");
+      const btnStart = document.getElementById("btnStart");
+      const btnEnd = document.getElementById("btnEnd");
+      const btnReset = document.getElementById("btnReset");
+      const markYellow = document.getElementById("markYellow");
+      const markFirst = document.getElementById("markFirst");
+      const markSecond = document.getElementById("markSecond");
+      const timeYellow = document.getElementById("timeYellow");
+      const timeFirst = document.getElementById("timeFirst");
+      const timeSecond = document.getElementById("timeSecond");
+      const timeline = document.getElementById("timeline");
+      const timelineHint = document.getElementById("timelineHint");
+      const devTimes = document.getElementById("devTimes");
+      const greenWeight = document.getElementById("greenWeight");
+      const roastedWeight = document.getElementById("roastedWeight");
+      const moistureInput = document.getElementById("moisture");
+      const roastR = document.getElementById("roastR");
+      const roastLevel = document.getElementById("roastLevel");
+      const roastMeta = document.getElementById("roastMeta");
+
+      let elapsedMs = 0;
+      let running = false;
+      let tickInterval = null;
+      let runStartWall = null;
+
+      const marks = {
+        yellow: null,
+        first: null,
+        second: null,
+      };
+
+      let historyRecordId = null;
+
+      function isSessionEnded() {
+        return !running && elapsedMs > 0;
+      }
+
+      function syncHistory() {
+        if (!historyRecordId || !isSessionEnded()) return;
+        const entry = buildHistoryEntry({
+          id: historyRecordId,
+          endedAt: Date.now(),
+          elapsedMs: elapsedMs,
+          marks: marks,
+          green: greenWeight.value,
+          roasted: roastedWeight.value,
+          moisture: moistureInput.value,
+        });
+        upsertHistoryEntry(entry);
+      }
+
+      function currentElapsed() {
+        if (running && runStartWall !== null) {
+          return elapsedMs + (Date.now() - runStartWall);
+        }
+        return elapsedMs;
+      }
+
+      function updateDisplay() {
+        timerDisplay.textContent = formatTime(currentElapsed());
+      }
+
+      function setMarkButtonsEnabled(enabled) {
+        markYellow.disabled = !enabled || marks.yellow !== null;
+        markFirst.disabled = !enabled || marks.first !== null;
+        markSecond.disabled = !enabled || marks.second !== null;
+      }
+
+      function syncControls() {
+        btnStart.disabled = running || elapsedMs > 0;
+        btnEnd.disabled = !running;
+      }
+
+      function renderTimeline() {
+        const items = [];
+        const order = [
+          ["yellow", "转黄", marks.yellow],
+          ["first", "一爆", marks.first],
+          ["second", "二爆", marks.second],
+        ];
+        order.forEach(function (row) {
+          if (row[2] !== null) {
+            items.push(
+              '<li><span>' +
+                row[1] +
+                '</span><span>' +
+                formatTime(row[2]) +
+                "</span></li>"
+            );
+          }
+        });
+        if (items.length === 0) {
+          timelineHint.hidden = false;
+          timeline.innerHTML = "";
+          timeline.appendChild(timelineHint);
+        } else {
+          timelineHint.hidden = true;
+          timeline.innerHTML = items.join("");
+        }
+        renderDevTimes();
+      }
+
+      function renderDevTimes() {
+        const y = marks.yellow;
+        const f = marks.first;
+        const s = marks.second;
+        const total = currentElapsed();
+        if (y === null && f === null && s === null) {
+          devTimes.hidden = true;
+          devTimes.innerHTML = "";
+          return;
+        }
+        const chips = [];
+        if (y !== null && f !== null) {
+          chips.push(chip("一爆 − 转黄", f - y));
+        }
+        if (f !== null) {
+          chips.push(chip("发展时间 (一爆后)", total - f));
+          if (total > 0) {
+            const ratio = ((total - f) / total) * 100;
+            chips.push(
+              chip("发展率", null, ratio.toFixed(1) + "%")
+            );
+          }
+        }
+        if (f !== null && s !== null) {
+          chips.push(chip("二爆 − 一爆", s - f));
+        }
+        devTimes.innerHTML = chips.join("");
+        devTimes.hidden = chips.length === 0;
+      }
+
+      function chip(label, ms, textOverride) {
+        const val =
+          textOverride !== undefined ? textOverride : formatTime(Math.max(0, ms));
+        return (
+          '<div class="dev-chip">' +
+          label +
+          '<strong>' +
+          val +
+          "</strong></div>"
+        );
+      }
+
+      function applyMark(key, btn, timeEl) {
+        const t = currentElapsed();
+        marks[key] = t;
+        timeEl.textContent = formatTime(t);
+        btn.classList.add("marked");
+        btn.disabled = true;
+        renderTimeline();
+        updateRoastCalc();
+        persist();
+      }
+
+      function updateRoastCalc() {
+        const g = parseFloat(greenWeight.value);
+        const roasted = parseFloat(roastedWeight.value);
+        const moisturePct = parseFloat(moistureInput.value);
+
+        function showEmpty(msg) {
+          roastR.textContent = "—";
+          roastLevel.textContent = msg;
+          roastMeta.textContent = "";
+        }
+
+        if (!Number.isFinite(g) || g <= 0 || !Number.isFinite(roasted)) {
+          showEmpty("请先填写生豆与熟豆重量");
+          return;
+        }
+        if (!Number.isFinite(moisturePct) || moisturePct < 0 || moisturePct >= 100) {
+          showEmpty("请填写生豆含水率");
+          return;
+        }
+
+        const WL = (g - roasted) / g;
+        if (WL < 0) {
+          showEmpty("数据异常：熟豆重于生豆");
+          return;
+        }
+
+        const mc = moisturePct / 100;
+        const denom = 1 - mc;
+        if (denom <= 0) {
+          showEmpty("含水率过高，无法算干物质损失率");
+          return;
+        }
+
+        const DML = (WL - mc) / denom;
+        const wlPct = (WL * 100).toFixed(2);
+        const dmlPct = (DML * 100).toFixed(2);
+        const metaBase =
+          "总失重 " + wlPct + "% · 干物质损失 " + dmlPct + "%";
+
+        if (marks.first === null) {
+          roastR.textContent = "—";
+          roastLevel.textContent = "标记「一爆」后得出烘焙度";
+          roastMeta.textContent = metaBase;
+          syncHistory();
+          persist();
+          return;
+        }
+
+        const FT = marks.first / 60000;
+        const R = DML * 10 + FT * 0.15;
+        const ftLabel = formatTime(marks.first) + "（" + FT.toFixed(2) + " 分）";
+
+        roastR.textContent = R.toFixed(2);
+        roastLevel.textContent = roastLevelFromR(R);
+        roastMeta.textContent = metaBase + " · 一爆 " + ftLabel;
+        syncHistory();
+        persist();
+      }
+
+      function persist() {
+        try {
+          const data = {
+            elapsedMs: currentElapsed(),
+            running: running,
+            runStartWall: running ? runStartWall : null,
+            marks: marks,
+            green: greenWeight.value,
+            roasted: roastedWeight.value,
+            moisture: moistureInput.value,
+            historyRecordId: historyRecordId,
+          };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      function restore() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data.green) greenWeight.value = data.green;
+          if (data.roasted) roastedWeight.value = data.roasted;
+          if (data.moisture != null && data.moisture !== "") {
+            moistureInput.value = data.moisture;
+          }
+          if (data.historyRecordId) {
+            historyRecordId = data.historyRecordId;
+          }
+          if (data.marks) {
+            Object.assign(marks, data.marks);
+            if (marks.yellow !== null) {
+              timeYellow.textContent = formatTime(marks.yellow);
+              markYellow.classList.add("marked");
+            }
+            if (marks.first !== null) {
+              timeFirst.textContent = formatTime(marks.first);
+              markFirst.classList.add("marked");
+            }
+            if (marks.second !== null) {
+              timeSecond.textContent = formatTime(marks.second);
+              markSecond.classList.add("marked");
+            }
+          }
+          if (data.running && data.runStartWall) {
+            elapsedMs =
+              (data.elapsedMs || 0) + (Date.now() - data.runStartWall);
+            startTick(false);
+          } else {
+            elapsedMs = data.elapsedMs || 0;
+            updateDisplay();
+            syncControls();
+            setMarkButtonsEnabled(false);
+          }
+          if (
+            !data.running &&
+            (data.elapsedMs || 0) > 0 &&
+            !historyRecordId
+          ) {
+            historyRecordId = String(Date.now());
+          }
+          renderTimeline();
+          updateRoastCalc();
+          if (isSessionEnded() && historyRecordId) {
+            syncHistory();
+            persist();
+          }
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      function startTick(fromUser) {
+        if (running || elapsedMs > 0) return;
+        running = true;
+        runStartWall = Date.now();
+        timerDisplay.classList.add("running");
+        syncControls();
+        setMarkButtonsEnabled(true);
+        tickInterval = setInterval(function () {
+          updateDisplay();
+          if (marks.first !== null) renderDevTimes();
+        }, 200);
+        if (fromUser) persist();
+      }
+
+      function endRoast() {
+        if (!running) return;
+        elapsedMs = currentElapsed();
+        running = false;
+        runStartWall = null;
+        clearInterval(tickInterval);
+        tickInterval = null;
+        timerDisplay.classList.remove("running");
+        updateDisplay();
+        setMarkButtonsEnabled(false);
+        renderDevTimes();
+        syncControls();
+        if (!historyRecordId) {
+          historyRecordId = String(Date.now());
+        }
+        syncHistory();
+        persist();
+      }
+
+      function resetAll() {
+        if (
+          currentElapsed() > 0 &&
+          !confirm("确定重置计时与所有阶段标记？")
+        ) {
+          return;
+        }
+        running = false;
+        runStartWall = null;
+        clearInterval(tickInterval);
+        tickInterval = null;
+        timerDisplay.classList.remove("running");
+        elapsedMs = 0;
+        historyRecordId = null;
+        marks.yellow = marks.first = marks.second = null;
+        [timeYellow, timeFirst, timeSecond].forEach(function (el) {
+          el.textContent = "—";
+        });
+        [markYellow, markFirst, markSecond].forEach(function (b) {
+          b.classList.remove("marked");
+        });
+        updateDisplay();
+        setMarkButtonsEnabled(false);
+        syncControls();
+        renderTimeline();
+        updateRoastCalc();
+        try {
+          localStorage.removeItem(SESSION_KEY);
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      btnStart.addEventListener("click", function () {
+        startTick(true);
+      });
+      btnEnd.addEventListener("click", endRoast);
+      btnReset.addEventListener("click", resetAll);
+
+      markYellow.addEventListener("click", function () {
+        applyMark("yellow", markYellow, timeYellow);
+      });
+      markFirst.addEventListener("click", function () {
+        applyMark("first", markFirst, timeFirst);
+      });
+      markSecond.addEventListener("click", function () {
+        applyMark("second", markSecond, timeSecond);
+      });
+
+      greenWeight.addEventListener("input", updateRoastCalc);
+      roastedWeight.addEventListener("input", updateRoastCalc);
+      moistureInput.addEventListener("input", updateRoastCalc);
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") {
+          persist();
+        } else if (running) {
+          updateDisplay();
+        }
+      });
+
+      window.addEventListener("pagehide", persist);
+
+      restore();
+      updateDisplay();
+      syncControls();
+      setMarkButtonsEnabled(running);
+    })();
+  </script>
+</body>
+</html>
