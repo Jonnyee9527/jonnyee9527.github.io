@@ -857,6 +857,35 @@
       let running = false;
       let tickInterval = null;
       let runStartWall = null;
+      let wakeLock = null;
+
+      async function requestWakeLock() {
+        if (!running || !("wakeLock" in navigator)) return;
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", function () {
+            wakeLock = null;
+          });
+        } catch (e) {
+          /* 低电量、页面不可见或不支持时忽略 */
+        }
+      }
+
+      async function releaseWakeLock() {
+        if (!wakeLock) return;
+        try {
+          await wakeLock.release();
+        } catch (e) {
+          /* ignore */
+        }
+        wakeLock = null;
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          requestWakeLock();
+        }
+      });
 
       const marks = {
         yellow: null,
@@ -1132,6 +1161,7 @@
           updateDisplay();
           if (marks.first !== null) renderDevTimes();
         }, 200);
+        requestWakeLock();
         if (fromUser) persist();
       }
 
@@ -1140,6 +1170,7 @@
         elapsedMs = currentElapsed();
         running = false;
         runStartWall = null;
+        releaseWakeLock();
         clearInterval(tickInterval);
         tickInterval = null;
         timerDisplay.classList.remove("running");
@@ -1163,6 +1194,7 @@
         }
         running = false;
         runStartWall = null;
+        releaseWakeLock();
         clearInterval(tickInterval);
         tickInterval = null;
         timerDisplay.classList.remove("running");
