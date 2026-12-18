@@ -1,10 +1,17 @@
-const CACHE_NAME = "jonnyee-tools";
+const CACHE_NAME = "jonnyee-tools-v3";
 
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/pages/coffee-roasting-tool/",
   "/pages/coffee-roasting-tool/index.html",
+  "/pages/pour-over-assistant/",
+  "/pages/pour-over-assistant/index.html",
+  "/pages/pour-over-assistant/js/utils.js",
+  "/pages/pour-over-assistant/js/recipes.js",
+  "/pages/pour-over-assistant/js/custom.js",
+  "/pages/pour-over-assistant/js/timer.js",
+  "/pages/pour-over-assistant/js/app.js",
   "/manifest.webmanifest",
   "/assets/pwa-register.js",
   "/icons/icon-192.png",

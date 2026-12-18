@@ -9,6 +9,7 @@
 | 名称 | 路径 | 说明 |
 | --- | --- | --- |
 | 咖啡烘焙记录 | [`pages/coffee-roasting-tool/`](pages/coffee-roasting-tool/) | 烘焙计时、豆子信息与记录管理（数据保存在浏览器本地） |
+| 手冲助手 | [`pages/pour-over-assistant/`](pages/pour-over-assistant/) | 克重/比例换算目标水量、一刀流/三段式/四六法分段计划、可自定义注水段与冲煮计时（设置保存在浏览器本地） |
 
 主页 [`index.html`](index.html) 提供各工具的入口链接。站点已配置 **PWA**：从首页安装后，`start_url` 为站点根路径 `/`，支持离线打开已缓存页面（工具数据仍保存在浏览器 `localStorage`）。
 
@@ -23,8 +24,12 @@ jonnyee9527.github.io/
 │   └── pwa-register.js        # 注册 Service Worker
 ├── icons/                     # PWA / 主屏幕图标
 ├── pages/
-│   └── coffee-roasting-tool/
-│       └── index.html         # 咖啡烘焙记录工具
+│   ├── coffee-roasting-tool/
+│   │   └── index.html         # 咖啡烘焙记录工具
+│   └── pour-over-assistant/
+│       ├── index.html         # 手冲助手工具
+│       └── js/                # 拆分脚本：utils（工具函数）、recipes（内置配方）
+│                              # custom（自定义分段）、timer（计时器）、app（页面逻辑）
 └── README.md
 ```
 
